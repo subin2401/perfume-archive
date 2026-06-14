@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>향수 상세 정보 아카이브</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+        }
+
+        #detail-page { opacity: 0; }
+
+        .fade-in { animation: fadeIn 0.45s ease forwards; }
+
+        .fade-out {
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            pointer-events: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .top-profile {
+            position: absolute;
+            top: 22px;
+            right: 28px;
+            color: #fff;
+            font-size: 12px;
+            letter-spacing: 1px;
+            border: 1px solid #fff;
+            padding: 10px 15px;
+        }
+
+        .top-profile button {
+            margin-left: 10px;
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 5px 8px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .detail-container {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 20px;
+            max-width: 1000px;
+            margin: 40px auto;
+        }
+
+        .box-1 {
+            grid-row: span 2;
+            border: 2px solid #000;
+            background: #f9f9f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 550px;
+            overflow: hidden;
+        }
+
+        .box-1 img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .info-box {
+            border: 2px solid #000;
+            padding: 25px;
+            background: #fff;
+        }
+
+        .info-box h3 {
+            font-size: 11px;
+            letter-spacing: 2px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        .info-box p {
+            margin: 12px 0;
+            font-size: 14px;
+        }
+
+        .mood-line {
+            grid-column: span 2;
+            text-align: center;
+            padding: 35px 20px 20px;
+        }
+
+        .mood-line p {
+            font-size: 26px;
+            font-weight: 700;
+            font-style: italic;
+            letter-spacing: 1px;
+            color: #111;
+        }
+
+        .mood-line p::before { content: "“ "; }
+        .mood-line p::after { content: " ”"; }
+
+        .detail-arrow {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 8px;
+            color: #000;
+            transition: transform 0.25s ease;
+        }
+
+        .detail-arrow.active { transform: rotate(180deg); }
+
+        .scent-detail {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: max-height 0.45s ease, opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .scent-detail.active {
+            max-height: 360px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .scent-detail-box {
+            max-width: 820px;
+            margin: 22px auto 0;
+            border: 2px solid #000;
+            padding: 28px 32px;
+            text-align: left;
+            background: #fff;
+        }
+
+        .scent-detail-box h3 {
+            font-size: 11px;
+            letter-spacing: 3px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 8px;
+            margin: 0 0 18px;
+        }
+
+        .scent-detail-box p {
+            font-size: 14px;
+            line-height: 1.9;
+            white-space: pre-line;
+            margin: 0;
+            color: #222;
+        }
+
+        .scent-detail-box p::before,
+        .scent-detail-box p::after { content: ""; }
+
+        .box-4, .comment-box {
+            grid-column: span 2;
+            border: 2px solid #000;
+            padding: 30px;
+            background: #fff;
+            margin-top: 10px;
+        }
+
+        .note-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .note-item {
+            display: flex;
+            align-items: center;
+            background: #f9f9f9;
+            padding: 20px;
+            border-left: 8px solid #000;
+        }
+
+        .note-title {
+            min-width: 150px;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .note-content {
+            font-size: 15px;
+            color: #333;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #000;
+            color: #fff;
+            padding: 4px 10px;
+            font-size: 11px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .comment-title {
+            font-size: 13px;
+            letter-spacing: 3px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .comment-form input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #000;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .comment-form button {
+            background: #000;
+            color: #fff;
+            border: none;
+            padding: 0 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            cursor: pointer;
+        }
+
+        .comment-item {
+            position: relative;
+            border-bottom: 1px solid #ddd;
+            padding: 18px 45px 18px 0;
+        }
+
+        .comment-nickname {
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .comment-date {
+            font-size: 11px;
+            color: #777;
+            margin-left: 8px;
+        }
+
+        .comment-text {
+            margin-top: 8px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .menu-btn {
+            position: absolute;
+            right: 0;
+            top: 18px;
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .comment-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background: #fff;
+            border: 1px solid #000;
+            z-index: 10;
+        }
+
+        .comment-menu button {
+            display: block;
+            width: 80px;
+            background: #fff;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .comment-menu button:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        .back-btn {
+            grid-column: span 2;
+            background: #000;
+            color: #fff;
+            border: none;
+            padding: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 20px;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+
+<body>
+<div id="detail-page" class="fade-in">
+    <div style="position: relative; text-align: center; padding: 50px 0; background: #000; color: #fff;">
+        <div class="top-profile" id="profile-box">LOGIN CHECK...</div>
+        <h1 id="p-name" style="margin: 0; letter-spacing: 10px; font-size: 40px;">LOADING...</h1>
+        <p id="p-brand" style="margin-top: 10px; opacity: 0.7; letter-spacing: 3px;">BRAND ARCHIVE</p>
+    </div>
+
+    <div class="detail-container">
+        <div class="box-1">
+            <img id="p-image" src="" alt="향수 이미지">
+        </div>
+
+        <div class="info-box">
+            <h3>TECHNICAL SPEC</h3>
+            <p><b>SCENT FAMILY:</b> <span id="p-family">-</span></p>
+            <p><b>CONCENTRATION:</b> <span id="p-type">-</span></p>
+            <p><b>ORIGIN:</b> <span id="p-country">-</span></p>
+            <p><b>GENDER:</b> <span id="p-gender">-</span></p>
+        </div>
+
+        <div class="info-box">
+            <h3>USAGE ANALYSIS</h3>
+            <p><b>SEASON:</b> <span id="p-season">-</span></p>
+            <p><b>OCCASION:</b></p>
+            <div id="p-occasion-tags"></div>
+        </div>
+
+        <div class="mood-line">
+            <p id="p-desc">-</p>
+            <button class="detail-arrow" id="detail-arrow" onclick="toggleScentDetail()">▼</button>
+
+            <div class="scent-detail" id="scent-detail">
+                <div class="scent-detail-box">
+                    <h3>SCENT ANALYSIS</h3>
+                    <p id="p-detail-text">-</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="box-4">
+            <h3 style="font-size: 11px; letter-spacing: 2px; border-bottom: 2px solid #000; padding-bottom: 5px;">
+                FRAGRANCE NOTES
+            </h3>
+
+            <div class="note-container">
+                <div class="note-item">
+                    <div class="note-title">TOP</div>
+                    <div class="note-content" id="p-top">-</div>
+                </div>
+                <div class="note-item">
+                    <div class="note-title">MIDDLE</div>
+                    <div class="note-content" id="p-middle">-</div>
+                </div>
+                <div class="note-item">
+                    <div class="note-title">BASE</div>
+                    <div class="note-content" id="p-base">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="comment-box">
+            <div class="comment-title">COMMUNITY COMMENTS</div>
+
+            <div class="comment-form">
+                <input type="text" id="comment-input" placeholder="이 향수에 대한 생각을 남겨보세요.">
+                <button onclick="addComment()">POST</button>
+            </div>
+
+            <div id="comment-list"></div>
+        </div>
+
+        <button class="back-btn" onclick="goBack()">BACK TO DATABASE</button>
+    </div>
+</div>
+
+<script src="/data.js"></script>
+
+<script>
+    let currentUser = null;
+    let currentPerfumeId = null;
+
+    async function checkUser() {
+        const response = await fetch('/user');
+        const data = await response.json();
+        const profileBox = document.getElementById('profile-box');
+
+        if (data.loggedIn) {
+            currentUser = data.user;
+            profileBox.innerHTML = `${currentUser.nickname}님 로그인 중 <button onclick="logout()">LOGOUT</button>`;
+        } else {
+            profileBox.innerHTML = `GUEST <button onclick="location.href='/login.html'">LOGIN</button>`;
+        }
+    }
+
+    async function logout() {
+        await fetch('/logout', { method: 'POST' });
+        location.href = '/auth.html';
+    }
+
+    function loadDetail() {
+        const id = Number(new URLSearchParams(window.location.search).get('id'));
+        currentPerfumeId = id;
+
+        const data = perfumeData.find(item => item.perfume_id === id);
+
+        if (!data) {
+            alert('향수 정보를 찾을 수 없습니다.');
+            location.href = '/?skipIntro=true';
+            return;
+        }
+
+        document.getElementById('p-name').innerText = data.perfume_name.toUpperCase();
+        document.getElementById('p-brand').innerText = data.brand_name + " / VOL.01";
+        document.getElementById('p-family').innerText = data.scent_family || '-';
+        document.getElementById('p-type').innerText = data.perfume_type || '-';
+        document.getElementById('p-country').innerText = data.country || '-';
+        document.getElementById('p-gender').innerText = data.gender || '-';
+        document.getElementById('p-season').innerText = data.season || '-';
+        document.getElementById('p-image').src = data.image_url || '';
+        document.getElementById('p-top').innerText = data.top_notes || '-';
+        document.getElementById('p-middle').innerText = data.middle_notes || '-';
+        document.getElementById('p-base').innerText = data.base_notes || '-';
+        document.getElementById('p-desc').innerText = data.description || '-';
+        document.getElementById('p-detail-text').innerText = makeScentAnalysis(data);
+
+        const tagsContainer = document.getElementById('p-occasion-tags');
+        tagsContainer.innerHTML = '';
+
+        if (data.occasion) {
+            data.occasion.split(',').forEach(occ => {
+                const span = document.createElement('span');
+                span.className = 'tag';
+                span.innerText = occ.trim().toUpperCase();
+                tagsContainer.appendChild(span);
+            });
+        }
+
+        loadComments();
+    }
+
+    async function loadComments() {
+        const response = await fetch(`/comments/${currentPerfumeId}`);
+        const comments = await response.json();
+        const list = document.getElementById('comment-list');
+
+        if (comments.length === 0) {
+            list.innerHTML = `<p style="font-size:13px; color:#777;">아직 댓글이 없습니다. 첫 댓글을 남겨보세요.</p>`;
+            return;
+        }
+
+        list.innerHTML = comments.map(comment => {
+            const isMine = currentUser && currentUser.user_id === comment.user_id;
+
+            return `
+                <div class="comment-item">
+                    <div>
+                        <span class="comment-nickname">${comment.nickname}</span>
+                        <span class="comment-date">${formatDate(comment.created_at)}</span>
+                    </div>
+
+                    <div class="comment-text" id="comment-text-${comment.comment_id}">
+                        ${escapeHtml(comment.comment_text)}
+                    </div>
+
+                    ${isMine ? `
+                        <button class="menu-btn" onclick="toggleMenu(${comment.comment_id})">⋮</button>
+                        <div class="comment-menu" id="menu-${comment.comment_id}">
+                            <button onclick="editComment(${comment.comment_id})">수정</button>
+                            <button onclick="deleteComment(${comment.comment_id})">삭제</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function addComment() {
+        const input = document.getElementById('comment-input');
+        const text = input.value.trim();
+
+        if (!currentUser) {
+            alert('로그인 후 댓글을 작성할 수 있습니다.');
+            location.href = '/login.html';
+            return;
+        }
+
+        if (!text) {
+            alert('댓글 내용을 입력해주세요.');
+            return;
+        }
+
+        const response = await fetch('/comments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                perfume_id: currentPerfumeId,
+                comment_text: text
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            input.value = '';
+            loadComments();
+        } else {
+            alert(result.message || '댓글 작성 실패');
+        }
+    }
+
+    function toggleMenu(commentId) {
+        document.querySelectorAll('.comment-menu').forEach(menu => {
+            if (menu.id !== `menu-${commentId}`) {
+                menu.style.display = 'none';
+            }
+        });
+
+        const menu = document.getElementById(`menu-${commentId}`);
+        menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    }
+
+    async function editComment(commentId) {
+        const textBox = document.getElementById(`comment-text-${commentId}`);
+        const oldText = textBox.innerText;
+        const newText = prompt('댓글을 수정하세요.', oldText);
+
+        if (newText === null) return;
+        if (!newText.trim()) {
+            alert('댓글 내용을 입력해주세요.');
+            return;
+        }
+
+        const response = await fetch(`/comments/${commentId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ comment_text: newText.trim() })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            loadComments();
+        } else {
+            alert(result.message || '수정 실패');
+        }
+    }
+
+    async function deleteComment(commentId) {
+        if (!confirm('댓글을 삭제하시겠습니까?')) return;
+
+        const response = await fetch(`/comments/${commentId}`, {
+            method: 'DELETE'
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            loadComments();
+        } else {
+            alert(result.message || '삭제 실패');
+        }
+    }
+
+    function makeScentAnalysis(data) {
+        const analyses = {
+            "Philosykos": "막 꺾은 무화과 잎처럼 푸르고 쌉싸름한 향이 먼저 떠오릅니다.\n\n잘 익은 무화과의 은은한 단맛과 코코넛 밀크 같은 부드러움이 섞이면서 따뜻한 공기감이 생깁니다.\n\n무겁지 않은 우디 계열이라 여름에도 부담 없이 쓰기 좋고, 꾸민 듯 안 꾸민 듯한 자연스러운 분위기를 좋아하는 사람에게 잘 어울립니다.",
+            "Tam Dao": "건조한 나무 조각을 가까이 가져갔을 때처럼 담백하고 차분한 향입니다.\n\n샌달우드의 부드러운 질감이 중심을 잡아주고, 과한 달콤함 없이 깨끗한 나무 향이 오래 남습니다.\n\n조용하고 시크한 인상, 말수가 많지 않아도 분위기가 느껴지는 사람에게 잘 어울립니다.",
+            "Oud Wood": "어두운 나무 상자 안에 스파이스와 따뜻한 향신료를 함께 넣어둔 듯한 향입니다.\n\n처음부터 가볍게 퍼지기보다는 낮고 깊게 깔리며, 시간이 지날수록 부드러운 우디함이 고급스럽게 남습니다.\n\n차분하지만 존재감 있는 향을 원할 때 좋고, 블랙 코트나 깔끔한 셔츠 같은 이미지와 잘 맞습니다.",
+            "Angels Share": "따뜻한 술잔에서 올라오는 코냑 향처럼 달콤하고 진한 첫인상이 있습니다.\n\n바닐라, 시나몬, 프랄린 같은 디저트 느낌이 섞여 포근하고 농도 짙은 분위기를 만듭니다.\n\n차가운 날씨에 특히 잘 어울리며, 달콤하지만 가볍지 않은 고급스러운 향을 좋아하는 사람에게 추천하기 좋습니다.",
+            "Tobacco Vanille": "진한 담배잎과 바닐라가 한 번에 느껴지는 밀도 높은 향입니다.\n\n달콤하지만 마냥 부드럽기보다는 스파이스와 우디함이 섞여 묵직하고 성숙한 분위기를 냅니다.\n\n확실히 존재감을 남기는 향이라 밤 약속이나 강한 인상을 주고 싶은 날에 잘 어울립니다.",
+            "Portrait of a Lady": "장미 향이지만 가볍고 사랑스러운 장미보다는 어둡고 진한 색의 장미에 가깝습니다.\n\n패출리와 앰버가 섞이면서 향이 깊고 고혹적으로 변하고, 오래 남는 잔향도 우아합니다.\n\n화려한데 가볍지 않은 분위기, 성숙하고 클래식한 이미지를 좋아하는 사람에게 잘 맞습니다.",
+            "Good Girl Gone Bad": "하얀 꽃들이 한꺼번에 피어 있는 듯한 풍성한 플로럴 향입니다.\n\n자스민과 튜베로즈의 화사함이 중심이지만, 살짝 달콤하고 몽환적인 느낌이 있습니다.\n\n데이트용 향수로 쓰기 좋고, 사랑스럽지만 너무 순한 이미지만은 아닌 향을 찾는 사람에게 어울립니다.",
+            "Blanche": "갓 세탁한 흰 셔츠, 깨끗한 침구, 비누 거품 같은 이미지가 바로 떠오르는 향입니다.\n\n알데하이드와 머스크가 만들어내는 차갑고 말끔한 느낌이 중심이라 향이 무겁게 남지 않습니다.\n\n깔끔하고 정돈된 이미지를 좋아하거나 깨끗한 살냄새를 원할 때 잘 어울립니다.",
+            "Musc Ravageur": "따뜻한 피부 위에 바닐라와 스파이시가 얹어진 듯한 머스크 향입니다.\n\n처음부터 깨끗한 머스크라기보다는 포근하고 살짝 관능적인 느낌이 강합니다.\n\n가을이나 겨울에 잘 어울리고, 가까이 다가왔을 때 더 매력적으로 느껴지는 향을 좋아하는 사람에게 추천하기 좋습니다.",
+            "Bitter Peach": "잘 익은 복숭아를 반으로 갈랐을 때 나는 진한 과즙 향이 먼저 느껴집니다.\n\n여기에 럼과 바닐라가 섞이면서 단순히 상큼한 복숭아가 아니라 훨씬 농도 짙고 화려한 분위기로 변합니다.\n\n밝고 귀여운 과일향보다는 매혹적이고 존재감 있는 프루티 향을 좋아하는 사람에게 잘 어울립니다.",
+            "Aventus": "상큼한 파인애플과 시트러스가 먼저 치고 올라오지만, 금방 스모키한 우디함이 중심을 잡아줍니다.\n\n가볍게 산뜻하기만 한 향이 아니라 깔끔함과 묵직함이 같이 느껴집니다.\n\n포멀한 자리나 중요한 약속에 잘 어울리고, 자신감 있고 세련된 이미지를 원할 때 쓰기 좋은 향입니다.",
+            "Silver Mountain Water": "차가운 물, 맑은 공기, 깨끗한 셔츠가 떠오르는 시원한 향입니다.\n\n시트러스와 그린티 느낌이 가볍게 퍼지고, 머스크가 남아 전체적으로 투명하고 말끔한 인상을 줍니다.\n\n봄과 여름에 특히 잘 어울리며, 깨끗하고 차분한 분위기를 좋아하는 사람에게 잘 맞습니다.",
+            "Miss Dior": "부드러운 장미와 피오니가 섞인 화사한 꽃다발 같은 향입니다.\n\n달콤함이 있지만 무겁게 끈적이지 않고, 전체적으로 밝고 로맨틱한 분위기를 만듭니다.\n\n데이트나 특별한 날에 잘 어울리고, 사랑스럽고 단정한 이미지를 좋아하는 사람에게 추천하기 좋습니다.",
+            "Hypnotic Poison": "아몬드와 바닐라가 진하게 느껴지는 달콤하고 묵직한 향입니다.\n\n부드러운 디저트 같은 느낌이 있지만, 마냥 귀엽기보다는 어둡고 중독적인 분위기가 있습니다.\n\n가을·겨울 밤에 잘 어울리고, 달콤하면서도 강한 인상을 남기고 싶은 사람에게 잘 맞습니다.",
+            "Wood Sage & Sea Salt": "바닷바람에 말라가는 세이지 잎처럼 짭짤하고 자연스러운 향입니다.\n\n향이 달거나 무겁지 않고, 깨끗한 공기와 마른 풀 향이 섞인 듯 편안하게 퍼집니다.\n\n꾸민 느낌이 강하지 않아 데일리로 쓰기 좋고, 자유롭고 담백한 분위기를 좋아하는 사람에게 잘 어울립니다.",
+            "Peony & Blush Suede": "붉은 사과의 산뜻한 단맛 위로 피오니 꽃향이 부드럽게 올라오는 향입니다.\n\n스웨이드 노트가 더해져 너무 가볍지만은 않고, 여성스럽고 우아한 느낌을 남깁니다.\n\n화사하지만 과하게 튀지 않는 향을 찾을 때 좋고, 단정하면서도 사랑스러운 이미지를 좋아하는 사람에게 잘 맞습니다.",
+            "English Pear & Freesia": "잘 익은 배를 한입 베어 물었을 때처럼 맑고 촉촉한 단맛이 느껴집니다.\n\n프리지아의 깨끗한 꽃향이 이어지면서 과일향 특유의 가벼움을 차분하게 잡아줍니다.\n\n가을 데일리 향수로 특히 잘 어울리며, 부드럽고 깨끗한 분위기를 좋아하는 사람에게 추천하기 좋은 향입니다."
+        };
+
+        return analyses[data.perfume_name] || "이 향수만의 독특한 분위기와 잔향을 담아낸 향입니다.";
+    }
+
+    function toggleScentDetail() {
+        document.getElementById('scent-detail').classList.toggle('active');
+        document.getElementById('detail-arrow').classList.toggle('active');
+    }
+
+    function goBack() {
+        const page = document.getElementById('detail-page');
+        page.classList.add('fade-out');
+
+        setTimeout(() => {
+            location.href = '/?skipIntro=true';
+        }, 350);
+    }
+
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('ko-KR') + ' ' + date.toLocaleTimeString('ko-KR', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    function escapeHtml(text) {
+        return text
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#039;');
+    }
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.classList.contains('menu-btn')) {
+            document.querySelectorAll('.comment-menu').forEach(menu => {
+                menu.style.display = 'none';
+            });
+        }
+    });
+
+    async function initPage() {
+        await checkUser();
+        loadDetail();
+    }
+
+    initPage();
+</script>
+</body>
+</html>

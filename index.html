@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>PERFUME ARCHIVE</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        .header {
+            position: relative;
+        }
+
+        .header-profile {
+            position: absolute;
+            top: 42px;
+            right: 55px;
+            color: #fff;
+            font-size: 13px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-profile button {
+            background: none;
+            color: #fff;
+            border: none;
+            border-left: 1px solid #777;
+            padding-left: 14px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .header-profile button:hover {
+            opacity: 0.7;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 35px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 20px;
+            align-items: center;
+        }
+
+        .filter-tab {
+            background: #fff;
+            border: 1px solid #000;
+            padding: 10px 22px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #000;
+            transition: all 0.25s ease;
+        }
+
+        .filter-tab:hover,
+        .filter-tab.active {
+            background: #000;
+            color: #fff;
+        }
+
+        .recommend-link {
+            margin-left: auto;
+            text-decoration: none;
+            color: #000;
+            border: 1px solid #000;
+            padding: 10px 18px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .recommend-link:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        .category-box {
+            margin-bottom: 25px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 15px;
+        }
+
+        .category-title {
+            font-size: 22px;
+            letter-spacing: 6px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 20px 0;
+            user-select: none;
+        }
+
+        .category-title span {
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .category-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: grid-template-rows 0.45s ease, opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .category-content-inner {
+            overflow: hidden;
+        }
+
+        .category-box.active .category-content {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .arrow {
+            display: inline-block;
+            transition: transform 0.25s ease;
+        }
+
+        .category-box.active .arrow {
+            transform: rotate(180deg);
+        }
+
+        .page-out {
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .source-link-box {
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .source-link {
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: #666;
+            text-decoration: none;
+        }
+
+        .source-link:hover {
+            color: #000;
+            letter-spacing: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="intro-screen">
+        <div class="intro-content">
+            <h1>PERFUME ARCHIVE<sup>©</sup></h1>
+            <p>FRAGRANCE ARCHIVE SYSTEM</p>
+            <button onclick="enterSystem()">ENTER THE SYSTEM</button>
+        </div>
+    </div>
+
+    <div id="main-content" class="app-window" style="display: none;">
+        <div class="header">
+            <h1>PERFUME ARCHIVE<sup>©</sup></h1>
+            <p>FRAGRANCE ARCHIVE SYSTEM / VOL. 01</p>
+
+            <div class="header-profile" id="profile-box">
+                LOGIN CHECK...
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="filter-tabs">
+                <button class="filter-tab active" id="scent-tab" onclick="changeView('scent')">SCENT</button>
+                <button class="filter-tab" id="brand-tab" onclick="changeView('brand')">BRAND</button>
+
+                <a href="/recommend.html" class="recommend-link">PERFUME ANALYSIS</a>
+            </div>
+
+            <div id="category-list"></div>
+
+            <div class="source-link-box">
+                <a href="/sources.html" class="source-link">IMAGE SOURCES ©</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let perfumeData = [];
+        let currentView = 'scent';
+        let currentUser = null;
+
+        async function checkUser() {
+            const response = await fetch('/user');
+            const data = await response.json();
+            const profileBox = document.getElementById('profile-box');
+
+            if (data.loggedIn) {
+                currentUser = data.user;
+                profileBox.innerHTML = `
+                    <span>${currentUser.nickname}님 로그인 중</span>
+                    <button onclick="logout()">LOGOUT</button>
+                `;
+            } else {
+                profileBox.innerHTML = `
+                    <span>GUEST MODE</span>
+                    <button onclick="location.href='/login.html'">LOGIN</button>
+                `;
+            }
+        }
+
+        async function logout() {
+            await fetch('/logout', { method: 'POST' });
+            location.href = '/auth.html';
+        }
+
+        function showMain(skipAnimation = false) {
+            const intro = document.getElementById('intro-screen');
+            const main = document.getElementById('main-content');
+
+            intro.style.display = 'none';
+            main.classList.remove('page-out');
+            main.style.opacity = '1';
+            main.style.pointerEvents = 'auto';
+            main.style.display = 'block';
+
+            if (!skipAnimation) {
+                main.classList.add('fade-in');
+            }
+
+            checkUser();
+            loadPerfumes();
+        }
+
+        function enterSystem() {
+            const intro = document.getElementById('intro-screen');
+
+            intro.classList.add('fade-out');
+
+            setTimeout(() => {
+                location.href = '/auth.html';
+            }, 800);
+        }
+
+        async function loadPerfumes() {
+            const response = await fetch('/api/perfumes');
+            perfumeData = await response.json();
+            renderCategories();
+        }
+
+        function changeView(viewType) {
+            currentView = viewType;
+
+            document.getElementById('scent-tab').classList.toggle('active', viewType === 'scent');
+            document.getElementById('brand-tab').classList.toggle('active', viewType === 'brand');
+
+            renderCategories();
+        }
+
+        function renderCategories() {
+            const categoryList = document.getElementById('category-list');
+            const groupedData = {};
+
+            perfumeData.forEach(item => {
+                const category = currentView === 'scent'
+                    ? item.scent_family
+                    : item.brand_name;
+
+                if (!category) return;
+
+                if (!groupedData[category]) {
+                    groupedData[category] = [];
+                }
+
+                groupedData[category].push(item);
+            });
+
+            categoryList.innerHTML = Object.keys(groupedData).map(category => `
+                <div class="category-box">
+                    <div class="category-title" onclick="toggleCategory(this)">
+                        <span class="arrow">▼</span>
+                        ${category.toUpperCase()}
+                        <span>(${groupedData[category].length})</span>
+                    </div>
+
+                    <div class="category-content">
+                        <div class="category-content-inner">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>CODE</th>
+                                        <th>PERFUME</th>
+                                        <th>BRAND</th>
+                                        <th>GENDER</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    ${groupedData[category].map(item => `
+                                        <tr onclick="goToDetail(${item.perfume_id})" style="cursor:pointer;">
+                                            <td>#${String(item.perfume_id).padStart(3, '0')}</td>
+                                            <td style="font-weight:700;">
+                                                ${item.perfume_name.toUpperCase()}
+                                            </td>
+                                            <td>${item.brand_name}</td>
+                                            <td><span class="badge">${item.gender}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleCategory(titleElement) {
+            const box = titleElement.parentElement;
+            box.classList.toggle('active');
+        }
+
+        function goToDetail(id) {
+            const main = document.getElementById('main-content');
+            main.classList.add('page-out');
+
+            setTimeout(() => {
+                location.href = `/detail.html?id=${id}`;
+            }, 300);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const skipIntro = params.get('skipIntro');
+
+            if (skipIntro === 'true') {
+                showMain(true);
+            }
+        });
+
+        window.addEventListener('pageshow', () => {
+            const params = new URLSearchParams(window.location.search);
+            const skipIntro = params.get('skipIntro');
+
+            if (skipIntro === 'true') {
+                showMain(true);
+            }
+        });
+    </script>
+</body>
+</html>

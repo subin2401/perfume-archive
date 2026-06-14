@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>PERFUME RECOMMENDATION</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        body {
+            align-items: flex-start;
+            padding: 60px 0;
+        }
+
+        .recommend-window {
+            width: 900px;
+            background: #fff;
+            border: 1px solid #000;
+            box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .recommend-header {
+            background: #000;
+            color: #fff;
+            padding: 40px;
+        }
+
+        .recommend-header h1 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: 2px;
+        }
+
+        .recommend-header p {
+            margin: 10px 0 0;
+            font-size: 12px;
+            opacity: 0.7;
+            letter-spacing: 2px;
+        }
+
+        .recommend-content {
+            padding: 40px;
+        }
+
+        .question-box {
+            margin-bottom: 40px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 30px;
+        }
+
+        .question-box h2 {
+            font-size: 15px;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 1px solid #000;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.25s ease;
+        }
+
+        .option-btn:hover,
+        .option-btn.active {
+            background: #000;
+            color: #fff;
+        }
+
+        .result-btn {
+            width: 100%;
+            background: #000;
+            color: #fff;
+            border: none;
+            padding: 20px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .result-area {
+            display: none;
+            margin-top: 45px;
+            border-top: 2px solid #000;
+            padding-top: 35px;
+        }
+
+        .result-area h2 {
+            font-size: 24px;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .result-area > p {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        .result-card {
+            border: 2px solid #000;
+            padding: 25px;
+            margin-bottom: 18px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .result-card:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        .result-card h3 {
+            margin: 0 0 8px;
+            font-size: 20px;
+            letter-spacing: 2px;
+        }
+
+        .result-card p {
+            margin: 6px 0;
+            font-size: 13px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 35px;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: #666;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="recommend-window fade-in">
+        <div class="recommend-header">
+            <h1>PERFUME ANALYSIS SYSTEM</h1>
+            <p>PERSONAL SCENT RECOMMENDATION / ARCHIVE MATCHING</p>
+        </div>
+
+        <div class="recommend-content">
+            <div class="question-box">
+                <h2>1. 어떤 분위기의 향수를 원하시나요?</h2>
+                <div class="option-group" data-question="gender">
+                    <button class="option-btn" data-value="Male">남성적인</button>
+                    <button class="option-btn" data-value="Female">여성적인</button>
+                    <button class="option-btn" data-value="Unisex">중성적인</button>
+                </div>
+            </div>
+
+            <div class="question-box">
+                <h2>2. 어떤 계절에 가장 잘 어울리길 원하시나요?</h2>
+                <div class="option-group" data-question="season">
+                    <button class="option-btn" data-value="Spring">봄</button>
+                    <button class="option-btn" data-value="Summer">여름</button>
+                    <button class="option-btn" data-value="Fall">가을</button>
+                    <button class="option-btn" data-value="Winter">겨울</button>
+                </div>
+            </div>
+
+            <div class="question-box">
+                <h2>3. 어떤 상황을 위한 향수인가요?</h2>
+                <div class="option-group" data-question="occasion">
+                    <button class="option-btn" data-value="Daily">데일리</button>
+                    <button class="option-btn" data-value="Date">데이트</button>
+                    <button class="option-btn" data-value="Formal">포멀한 자리</button>
+                    <button class="option-btn" data-value="Night">존재감을 남기고 싶을 때</button>
+                </div>
+            </div>
+
+            <div class="question-box">
+                <h2>4. 가장 끌리는 향 계열을 선택해주세요.</h2>
+                <div class="option-group" data-question="family">
+                    <button class="option-btn" data-value="Floral">플로럴</button>
+                    <button class="option-btn" data-value="Woody">우디</button>
+                    <button class="option-btn" data-value="Musk">머스크</button>
+                    <button class="option-btn" data-value="Fruity">프루티</button>
+                    <button class="option-btn" data-value="Gourmand">구르망</button>
+                    <button class="option-btn" data-value="Fresh">프레시</button>
+                </div>
+            </div>
+
+            <div class="question-box">
+                <h2>5. 어떤 이미지를 남기고 싶나요?</h2>
+                <div class="option-group" data-question="image">
+                    <button class="option-btn" data-value="clean">깨끗한</button>
+                    <button class="option-btn" data-value="chic">시크한</button>
+                    <button class="option-btn" data-value="calm">차분한</button>
+                    <button class="option-btn" data-value="luxury">고급스러운</button>
+                    <button class="option-btn" data-value="dreamy">몽환적인</button>
+                    <button class="option-btn" data-value="lovely">사랑스러운</button>
+                </div>
+            </div>
+
+            <button class="result-btn" onclick="getRecommendation()">ANALYZE MY PERFUME</button>
+
+            <div class="result-area" id="result-area">
+                <h2>ANALYSIS COMPLETE</h2>
+                <p>당신에게 어울리는 향수 아카이브를 찾았습니다.</p>
+                <div id="result-list"></div>
+            </div>
+
+            <a class="back-link" href="/?skipIntro=true">BACK TO DATABASE</a>
+        </div>
+    </div>
+
+    <script src="/data.js"></script>
+
+    <script>
+        const answers = {};
+
+        document.querySelectorAll('.option-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const group = button.parentElement;
+                const question = group.dataset.question;
+
+                group.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+
+                button.classList.add('active');
+                answers[question] = button.dataset.value;
+            });
+        });
+
+        function getRecommendation() {
+            const required = ['gender', 'season', 'occasion', 'family', 'image'];
+
+            for (const key of required) {
+                if (!answers[key]) {
+                    alert('모든 문항을 선택해주세요.');
+                    return;
+                }
+            }
+
+            let results = perfumeData.filter(item => {
+                const genderMatch = item.gender === answers.gender || item.gender === 'Unisex';
+                const seasonMatch = item.season.includes(answers.season);
+                const occasionMatch = item.occasion.includes(answers.occasion);
+                const familyMatch = item.scent_family.includes(answers.family);
+
+                return genderMatch && seasonMatch && occasionMatch && familyMatch;
+            });
+
+            if (results.length === 0) {
+                results = perfumeData.filter(item => {
+                    return item.scent_family.includes(answers.family)
+                        || item.season.includes(answers.season)
+                        || item.occasion.includes(answers.occasion);
+                });
+            }
+
+            results = results.slice(0, 3);
+
+            const resultArea = document.getElementById('result-area');
+            const resultList = document.getElementById('result-list');
+
+            if (results.length === 0) {
+                resultList.innerHTML = `
+                    <div class="result-card">
+                        <h3>NO EXACT MATCH</h3>
+                        <p>조건과 완전히 일치하는 향수가 없어 비슷한 향수로 다시 추천해보세요.</p>
+                    </div>
+                `;
+            } else {
+                resultList.innerHTML = results.map(item => `
+                    <div class="result-card" onclick="location.href='/detail.html?id=${item.perfume_id}'">
+                        <h3>${item.perfume_name.toUpperCase()}</h3>
+                        <p><b>BRAND:</b> ${item.brand_name}</p>
+                        <p><b>SCENT:</b> ${item.scent_family}</p>
+                        <p>${item.description || ''}</p>
+                    </div>
+                `).join('');
+            }
+
+            resultArea.style.display = 'block';
+            resultArea.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

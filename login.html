@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>LOGIN / PERFUME ARCHIVE</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        body { background: #fff; }
+
+        .auth-window {
+            width: 520px;
+            background: #fff;
+            border: 1px solid #000;
+            box-shadow: 10px 10px 0 rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .auth-header {
+            background: #000;
+            color: #fff;
+            padding: 35px;
+            text-align: center;
+        }
+
+        .auth-header h1 {
+            margin: 0;
+            letter-spacing: 4px;
+            font-size: 26px;
+        }
+
+        .auth-header p {
+            margin-top: 10px;
+            font-size: 11px;
+            letter-spacing: 2px;
+            opacity: 0.7;
+        }
+
+        .auth-content { padding: 40px; }
+
+        .input-box { margin-bottom: 22px; }
+
+        .input-box label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .input-box input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            border: 1px solid #000;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .auth-btn {
+            width: 100%;
+            background: #000;
+            color: #fff;
+            border: none;
+            padding: 17px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-top: 10px;
+        }
+
+        .auth-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #555;
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        #message {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-window fade-in">
+        <div class="auth-header">
+            <h1>LOGIN</h1>
+            <p>PERFUME ARCHIVE SYSTEM</p>
+        </div>
+
+        <div class="auth-content">
+            <div class="input-box">
+                <label>ID</label>
+                <input type="text" id="username" placeholder="아이디를 입력하세요">
+            </div>
+
+            <div class="input-box">
+                <label>PASSWORD</label>
+                <input type="password" id="password" placeholder="비밀번호를 입력하세요">
+            </div>
+
+            <button class="auth-btn" onclick="login()">ENTER ARCHIVE</button>
+
+            <div id="message"></div>
+
+            <a href="/signup.html" class="auth-link">아직 계정이 없으신가요? SIGN UP</a>
+            <a href="/auth.html" class="auth-link">BACK TO ACCESS</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('username').addEventListener('keydown', enterLogin);
+            document.getElementById('password').addEventListener('keydown', enterLogin);
+        });
+
+        function enterLogin(event) {
+            if (event.key === 'Enter') {
+                login();
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const message = document.getElementById('message');
+
+            if (!username || !password) {
+                message.innerText = '아이디와 비밀번호를 입력해주세요.';
+                message.style.color = 'red';
+                return;
+            }
+
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            });
+
+            const result = await response.json();
+
+            if (!result.success) {
+                message.innerText = result.message;
+                message.style.color = 'red';
+                return;
+            }
+
+            message.innerText = `${result.nickname}님 로그인되었습니다.`;
+            message.style.color = 'green';
+
+            setTimeout(() => {
+                location.href = '/?skipIntro=true';
+            }, 700);
+        }
+    </script>
+</body>
+</html>
